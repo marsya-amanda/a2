@@ -26,4 +26,4 @@ with open("a2/data/tc.csv", "r") as f:
     tc = f.read()
 with open("a2/data/heart.csv", "r") as f:
     heart = f.read()
-# assert tc == heart
+#assert tc == heart

@@ -73,31 +73,35 @@ def information_gain(subset: list, outcomes:list, feature_index):
     return total_entropy - weighted_entropy
 
 class Node:
-    def __init__(self, attribute=None, outcome=None):
+    def __init__(self, attribute=None, outcome=None, most_common=None):
         self.attribute = attribute
         self.outcome = outcome
         self.children = {}
+        self.most_common = most_common
 
+def get_majority(outcome):
+    occ = {}
+    for o in outcome:
+        occ[o] = occ.get(o, 0) + 1
+    most_common = max(occ, key = occ.get)
+    if list(occ.values()).count(occ[most_common]) > 1:
+        return "died"
+    return most_common
 
 def build_decision_tree(subset, outcome, attribute_indexes) -> Node:
     # base case: if pure class or no more features to split on
     if len(set(outcome)) == 1: # pure
         return Node(outcome=outcome[0])
     
+    most_common = get_majority(outcome)
     if not attribute_indexes:
         # take majority. if tie, = "died"
-        occ = {}
-        for o in outcome:
-            occ[o] = occ.get(o, 0) + 1
-        most_common = max(occ, key = occ.get)
-        if list(occ.values()).count(occ[most_common]) > 1:
-            return Node(outcome="died")
         return Node(outcome=most_common)
     
     # step 1: select best attribute
     info_gain = [(information_gain(subset, outcome, i), i) for i in attribute_indexes]
     _, best_attr = max(info_gain, key=lambda x: x[0])
-    node = Node(attribute=best_attr)
+    node = Node(attribute=best_attr, most_common=most_common)
     
     # step 2: examples to subsets, one for each branch from node
     next_subsets = {} # format: attribute_val: (x subset, y subs)
@@ -111,8 +115,6 @@ def build_decision_tree(subset, outcome, attribute_indexes) -> Node:
 
     # step 3: recurse
     remaining_attributes = [a for a in attribute_indexes if a != best_attr]
-    if len(remaining_attributes) == 10:
-        print(next_subsets)
 
     for val, (subX, subY) in next_subsets.items():
         node.children[val] = build_decision_tree(subX, subY, remaining_attributes)
@@ -138,7 +140,7 @@ def predict_one(node: Node, input: list):
     while node.outcome is None:
         v = input[node.attribute] # get value of that attribute
         if v not in node.children:
-            return None
+            return node.most_common
         node = node.children[v]
     return node.outcome
 
@@ -162,7 +164,7 @@ def predict_all(train_contents, test_contents, do_print=0):
     attribute_indexes = list(range(len(train_data[0])))
 
     tree = build_decision_tree(train_data, outcomes, attribute_indexes)
-    print(__str__tree(tree))
+    # print(__str__tree(tree))
     __str__predict_one(tree, test_table[9])
     # __str__predict_one(tree, test_table[12])
     # __str__predict_one(tree, test_table[21])
