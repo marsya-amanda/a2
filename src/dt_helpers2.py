@@ -108,11 +108,11 @@ def build_decision_tree(subset, outcome, attribute_indexes) -> Node:
             next_subsets[v] = ([], [])
         next_subsets[v][0].append(subset[i])
         next_subsets[v][1].append(outcome[i])
-    if len(remaining_attributes) == 10:
-        print(next_subsets)
 
     # step 3: recurse
     remaining_attributes = [a for a in attribute_indexes if a != best_attr]
+    if len(remaining_attributes) == 10:
+        print(next_subsets)
 
     for val, (subX, subY) in next_subsets.items():
         node.children[val] = build_decision_tree(subX, subY, remaining_attributes)
